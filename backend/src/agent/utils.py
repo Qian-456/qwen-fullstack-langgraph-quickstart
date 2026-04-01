@@ -7,55 +7,55 @@ from langchain_core.messages import AnyMessage, AIMessage, HumanMessage
 
 def get_research_topic(messages: List[AnyMessage]) -> str:
     """
-    Get the research topic from the messages.
+    从消息列表中提取研究主题（用于提示词上下文）。
     """
-    # check if request has a history and combine the messages into a single string
+    # 如果存在多轮历史，则将 Human/AI 消息拼接为可读文本
     if len(messages) == 1:
         research_topic = messages[-1].content
     else:
         research_topic = ""
         for message in messages:
             if isinstance(message, HumanMessage):
-                research_topic += f"User: {message.content}\n"
+                research_topic += f"用户: {message.content}\n"
             elif isinstance(message, AIMessage):
-                research_topic += f"Assistant: {message.content}\n"
+                research_topic += f"助手: {message.content}\n"
     return research_topic
 
 
 def require_env_var(name: str) -> str:
     """
-    Read a required environment variable.
+    读取必需的环境变量。
 
-    Args:
-        name: Environment variable name.
+    参数：
+        name: 环境变量名。
 
-    Returns:
-        The environment variable value.
+    返回：
+        环境变量值。
 
-    Raises:
-        ValueError: If the environment variable is missing or empty.
+    异常：
+        ValueError: 环境变量缺失或为空时抛出。
     """
     value = os.getenv(name)
     if value is None or value.strip() == "":
-        raise ValueError(f"{name} is not set")
+        raise ValueError(f"{name} 未设置")
     return value
 
 
 def parse_json_from_text(text: str) -> Dict[str, Any]:
     """
-    Parse a JSON object embedded in a text response.
+    从文本响应中解析内嵌的 JSON 对象。
 
-    Args:
-        text: A text response that contains a JSON object.
+    参数：
+        text: 可能包含 JSON 对象的文本内容。
 
-    Returns:
-        A parsed JSON dict.
+    返回：
+        解析后的 JSON 字典。
 
-    Raises:
-        ValueError: If no JSON object can be parsed from the input text.
+    异常：
+        ValueError: 无法从输入文本解析出 JSON 对象时抛出。
     """
     if text is None:
-        raise ValueError("No text provided for JSON parsing")
+        raise ValueError("未提供用于 JSON 解析的文本")
 
     try:
         parsed = json.loads(text)
@@ -66,31 +66,30 @@ def parse_json_from_text(text: str) -> Dict[str, Any]:
 
     match = re.search(r"\{[\s\S]*\}", text)
     if not match:
-        raise ValueError("No JSON object found in text")
+        raise ValueError("文本中未找到 JSON 对象")
 
     candidate = match.group(0)
     try:
         parsed = json.loads(candidate)
     except json.JSONDecodeError as e:
-        raise ValueError("Failed to parse JSON object from text") from e
+        raise ValueError("无法从文本中解析 JSON 对象") from e
     if not isinstance(parsed, dict):
-        raise ValueError("Parsed JSON is not an object")
+        raise ValueError("解析结果不是 JSON 对象（dict）")
     return parsed
 
 
 def resolve_urls(urls_to_resolve: Iterable[Any], id: int) -> Dict[str, str]:
     """
-    Create a stable map of long source URLs to short placeholder URLs.
+    将长来源 URL 映射为稳定的短占位 URL。
 
-    The mapping is deterministic and deduplicates by first appearance to preserve stable
-    short URL indices across runs.
+    该映射是确定性的：按首次出现顺序去重，以便在多次运行中保持短链接索引稳定。
 
-    Args:
-        urls_to_resolve: Iterable of URL strings or objects with a `.web.uri` attribute.
-        id: A numeric identifier used to namespace the short URLs.
+    参数：
+        urls_to_resolve: URL 字符串列表，或带有 `.web.uri` 属性的对象列表。
+        id: 用于为短链接命名空间隔离的数字标识。
 
-    Returns:
-        A dict mapping each unique original URL to a short placeholder URL.
+    返回：
+        原始 URL 到短占位 URL 的映射字典（去重后）。
     """
     prefix = "https://sources.local/id/"
 
@@ -104,7 +103,7 @@ def resolve_urls(urls_to_resolve: Iterable[Any], id: int) -> Dict[str, str]:
         except AttributeError:
             continue
 
-    # Create a dictionary that maps each unique URL to a stable index based on first appearance.
+    # 为每个唯一 URL 按首次出现顺序分配稳定索引
     resolved_map: Dict[str, str] = {}
     for url in urls:
         if url not in resolved_map:
@@ -118,16 +117,16 @@ def tavily_results_to_research_text(
     id: int,
 ) -> Tuple[str, List[Dict[str, str]]]:
     """
-    Convert Tavily search results into a markdown research artifact with sources.
+    将 Tavily 搜索结果转换为带来源的 Markdown 研究材料。
 
-    Args:
-        results: Tavily `results` list items containing at least `title`, `url`, and `content`.
-        id: A numeric identifier used to namespace the short URLs.
+    参数：
+        results: Tavily 返回的 `results` 列表元素（至少包含 `title`/`url`/`content`）。
+        id: 用于为短链接命名空间隔离的数字标识。
 
-    Returns:
+    返回：
         A tuple of:
-        - research_text: Markdown text that embeds source links using short URLs.
-        - sources: A list of source objects with keys: `label`, `short_url`, and `value`.
+        - research_text: 使用短链接嵌入来源的 Markdown 文本。
+        - sources: 来源对象列表（包含 `label`/`short_url`/`value`）。
     """
     urls = [r.get("url") for r in results if r.get("url")]
     resolved_urls = resolve_urls(urls, id=id)
@@ -166,16 +165,16 @@ def expand_short_urls(
     sources: List[Dict[str, str]],
 ) -> Tuple[str, List[Dict[str, str]]]:
     """
-    Expand short placeholder URLs in text to their original values.
+    将文本中的短占位 URL 替换为其原始 URL。
 
-    Args:
-        text: Text containing short placeholder URLs.
-        sources: Source objects containing `short_url` and `value`.
+    参数：
+        text: 包含短占位 URL 的文本。
+        sources: 来源对象列表（包含 `short_url` 与 `value`）。
 
-    Returns:
+    返回：
         A tuple of:
-        - expanded_text: Text with short URLs replaced by full URLs.
-        - used_sources: Sources whose short URLs were present in the input text.
+        - expanded_text: 将短链接替换为完整链接后的文本。
+        - used_sources: 在输入文本中实际被引用到的来源对象列表。
     """
     expanded_text = text
     used_sources: List[Dict[str, str]] = []
@@ -194,36 +193,32 @@ def expand_short_urls(
 
 def insert_citation_markers(text, citations_list):
     """
-    Inserts citation markers into a text string based on start and end indices.
+    根据起止索引在文本中插入引用标记。
 
-    Args:
-        text (str): The original text string.
-        citations_list (list): A list of dictionaries, where each dictionary
-                               contains 'start_index', 'end_index', and
-                               'segment_string' (the marker to insert).
-                               Indices are assumed to be for the original text.
+    参数：
+        text (str): 原始文本。
+        citations_list (list): 引用信息列表。每个元素为字典，包含：
+            - 'start_index': 引用片段起始索引
+            - 'end_index': 引用片段结束索引
+            - 'segments': 用于拼接引用链接的片段列表（label/short_url）
 
-    Returns:
-        str: The text with citation markers inserted.
+    返回：
+        str: 插入引用标记后的文本。
     """
-    # Sort citations by end_index in descending order.
-    # If end_index is the same, secondary sort by start_index descending.
-    # This ensures that insertions at the end of the string don't affect
-    # the indices of earlier parts of the string that still need to be processed.
+    # 按 end_index 倒序排序；若 end_index 相同则按 start_index 倒序。
+    # 这样从尾部开始插入，不会影响仍待处理的更早位置的索引。
     sorted_citations = sorted(
         citations_list, key=lambda c: (c["end_index"], c["start_index"]), reverse=True
     )
 
     modified_text = text
     for citation_info in sorted_citations:
-        # These indices refer to positions in the *original* text,
-        # but since we iterate from the end, they remain valid for insertion
-        # relative to the parts of the string already processed.
+        # 索引基于“原始文本”；因为从尾部迭代插入，所以对已处理部分不会产生偏移影响。
         end_idx = citation_info["end_index"]
         marker_to_insert = ""
         for segment in citation_info["segments"]:
             marker_to_insert += f" [{segment['label']}]({segment['short_url']})"
-        # Insert the citation marker at the original end_idx position
+        # 在原始 end_idx 位置插入引用标记
         modified_text = (
             modified_text[:end_idx] + marker_to_insert + modified_text[end_idx:]
         )
@@ -233,37 +228,26 @@ def insert_citation_markers(text, citations_list):
 
 def get_citations(response, resolved_urls_map):
     """
-    Extract and format citation information from a model response.
+    从模型响应中提取并格式化引用信息。
 
-    This function processes the grounding metadata provided in the response to
-    construct a list of citation objects. Each citation object includes the
-    start and end indices of the text segment it refers to, and a string
-    containing formatted markdown links to the supporting web chunks.
+    该函数处理响应中的 grounding metadata，构造引用对象列表。每个引用对象包含其对应文本片段
+    的起止索引，以及支持该片段的来源链接信息。
 
-    Args:
-        response: The response object from the model, expected to have
-                  a structure including `candidates[0].grounding_metadata`.
-                  It also relies on a `resolved_map` being available in its
-                  scope to map chunk URIs to resolved URLs.
+    参数：
+        response: 模型响应对象，预期包含 `candidates[0].grounding_metadata` 等结构。
+        resolved_urls_map: chunk 的原始 URI 到短占位 URL 的映射。
 
-    Returns:
-        list: A list of dictionaries, where each dictionary represents a citation
-              and has the following keys:
-              - "start_index" (int): The starting character index of the cited
-                                     segment in the original text. Defaults to 0
-                                     if not specified.
-              - "end_index" (int): The character index immediately after the
-                                   end of the cited segment (exclusive).
-              - "segments" (list[str]): A list of individual markdown-formatted
-                                        links for each grounding chunk.
-              - "segment_string" (str): A concatenated string of all markdown-
-                                        formatted links for the citation.
-              Returns an empty list if no valid candidates or grounding supports
-              are found, or if essential data is missing.
+    返回：
+        list: 引用字典列表。每个引用包含：
+            - "start_index" (int): 引用片段起始字符索引；缺省时为 0
+            - "end_index" (int): 引用片段结束索引（不包含该位置）
+            - "segments" (list[dict]): 来源片段列表（label/short_url/value）
+
+        若无有效 candidates 或 grounding_supports，或缺少必要数据，则返回空列表。
     """
     citations = []
 
-    # Ensure response and necessary nested structures are present
+    # 确保 response 及必要的嵌套结构存在
     if not response or not response.candidates:
         return citations
 
@@ -278,9 +262,9 @@ def get_citations(response, resolved_urls_map):
     for support in candidate.grounding_metadata.grounding_supports:
         citation = {}
 
-        # Ensure segment information is present
+        # 确保 segment 信息存在
         if not hasattr(support, "segment") or support.segment is None:
-            continue  # Skip this support if segment info is missing
+            continue
 
         start_index = (
             support.segment.start_index
@@ -288,12 +272,11 @@ def get_citations(response, resolved_urls_map):
             else 0
         )
 
-        # Ensure end_index is present to form a valid segment
+        # end_index 缺失将无法形成有效片段
         if support.segment.end_index is None:
-            continue  # Skip if end_index is missing, as it's crucial
+            continue
 
-        # Add 1 to end_index to make it an exclusive end for slicing/range purposes
-        # (assuming the API provides an inclusive end_index)
+        # 这里按“右开区间”使用 end_index（用于切片/范围判断）
         citation["start_index"] = start_index
         citation["end_index"] = support.segment.end_index
 
@@ -314,9 +297,6 @@ def get_citations(response, resolved_urls_map):
                         }
                     )
                 except (IndexError, AttributeError, NameError):
-                    # Handle cases where chunk, web, uri, or resolved_map might be problematic
-                    # For simplicity, we'll just skip adding this particular segment link
-                    # In a production system, you might want to log this.
                     pass
         citations.append(citation)
     return citations

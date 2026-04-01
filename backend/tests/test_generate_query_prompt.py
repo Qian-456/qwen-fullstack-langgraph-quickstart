@@ -24,9 +24,9 @@ def test_prompt_includes_recent_history_and_current_query_and_excludes_tool_mess
     )
 
     assert "April 01, 2026" in prompt
-    assert "Current query:\nCURRENT QUESTION" in prompt
-    assert "User: old q2" in prompt
-    assert "Assistant: old a2" in prompt
+    assert "当前问题：\nCURRENT QUESTION" in prompt
+    assert "用户: old q2" in prompt
+    assert "助手: old a2" in prompt
     assert "tool noise" not in prompt
 
 
@@ -44,8 +44,8 @@ def test_prompt_current_query_comes_from_state_query_not_last_human_message():
         recent_history_messages=6,
     )
 
-    assert "Current query:\nSTATE QUERY WINS" in prompt
-    assert "User: LAST HUMAN BUT SHOULD NOT WIN" in prompt
+    assert "当前问题：\nSTATE QUERY WINS" in prompt
+    assert "用户: LAST HUMAN BUT SHOULD NOT WIN" in prompt
 
 
 def test_prompt_does_not_use_research_topic_as_core_input():
@@ -64,4 +64,3 @@ def test_prompt_does_not_use_research_topic_as_core_input():
 
     assert "{research_topic}" not in prompt
     assert "research_topic" not in prompt
-

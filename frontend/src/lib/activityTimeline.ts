@@ -11,18 +11,17 @@ export function upsertProcessedEvent(
   const lastIndex = prev.length - 1;
   const lastKey = key(prev[lastIndex]);
 
-  // If the last event is of the same type (e.g. parallel Web Research events), update it
+  // 如果最后一个事件与新事件同类型（例如并行的网页检索事件），则更新最后一个事件
   if (lastKey === nextKey) {
     const newPrev = [...prev];
     newPrev[lastIndex] = next;
     return newPrev;
   }
 
-  // Otherwise, it's a new phase or a new loop, so append
+  // 否则表示进入新阶段或新一轮循环，直接追加
   return [...prev, next];
 }
 
 export function cloneProcessedEvents(events: ProcessedEvent[]): ProcessedEvent[] {
   return events.map((e) => ({ ...e }));
 }
-

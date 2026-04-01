@@ -38,15 +38,15 @@ export function ActivityTimeline({
     if (index === 0 && isLoading && processedEvents.length === 0) {
       return <Loader2 className="h-4 w-4 text-neutral-400 animate-spin" />;
     }
-    if (title.toLowerCase().includes("generating")) {
+    if (title.includes("生成搜索查询") || title.toLowerCase().includes("generating")) {
       return <TextSearch className="h-4 w-4 text-neutral-400" />;
-    } else if (title.toLowerCase().includes("thinking")) {
+    } else if (title.includes("思考") || title.toLowerCase().includes("thinking")) {
       return <Loader2 className="h-4 w-4 text-neutral-400 animate-spin" />;
-    } else if (title.toLowerCase().includes("reflection")) {
+    } else if (title.includes("反思") || title.toLowerCase().includes("reflection")) {
       return <Brain className="h-4 w-4 text-neutral-400" />;
-    } else if (title.toLowerCase().includes("research")) {
+    } else if (title.includes("检索") || title.toLowerCase().includes("research")) {
       return <Search className="h-4 w-4 text-neutral-400" />;
-    } else if (title.toLowerCase().includes("finalizing")) {
+    } else if (title.includes("生成最终回答") || title.toLowerCase().includes("finalizing")) {
       return <Pen className="h-4 w-4 text-neutral-400" />;
     }
     return <Activity className="h-4 w-4 text-neutral-400" />;
@@ -66,7 +66,7 @@ export function ActivityTimeline({
             className="flex items-center justify-start text-sm w-full cursor-pointer gap-2 text-neutral-100"
             onClick={() => setIsTimelineCollapsed(!isTimelineCollapsed)}
           >
-            Research
+            研究进度
             {isTimelineCollapsed ? (
               <ChevronDown className="h-4 w-4 mr-2" />
             ) : (
@@ -86,7 +86,7 @@ export function ActivityTimeline({
                 </div>
                 <div>
                   <p className="text-sm text-neutral-300 font-medium">
-                    Searching...
+                    搜索中...
                   </p>
                 </div>
               </div>
@@ -123,18 +123,18 @@ export function ActivityTimeline({
                     </div>
                     <div>
                       <p className="text-sm text-neutral-300 font-medium">
-                        Searching...
+                        搜索中...
                       </p>
                     </div>
                   </div>
                 )}
               </div>
-            ) : !isLoading ? ( // Only show "No activity" if not loading and no events
+            ) : !isLoading ? ( // 仅在非加载且无事件时展示“无活动”
               <div className="flex flex-col items-center justify-center h-full text-neutral-500 pt-10">
                 <Info className="h-6 w-6 mb-3" />
-                <p className="text-sm">No activity to display.</p>
+                <p className="text-sm">暂无可展示的活动。</p>
                 <p className="text-xs text-neutral-600 mt-1">
-                  Timeline will update during processing.
+                  处理过程中时间线会自动更新。
                 </p>
               </div>
             ) : null}

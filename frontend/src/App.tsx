@@ -41,7 +41,7 @@ export default function App() {
       let processedEvent: ProcessedEvent | null = null;
       if (event.generate_query) {
         processedEvent = {
-          title: "Generating Search Queries",
+          title: "生成搜索查询",
           data: event.generate_query?.search_query?.join(", ") || "",
         };
       } else if (event.web_research) {
@@ -52,20 +52,18 @@ export default function App() {
         ];
         const exampleLabels = uniqueLabels.slice(0, 3).join(", ");
         processedEvent = {
-          title: "Web Research",
-          data: `Gathered ${numSources} sources. Related to: ${
-            exampleLabels || "N/A"
-          }.`,
+          title: "网页检索",
+          data: `已收集 ${numSources} 个来源。相关主题：${exampleLabels || "无"}。`,
         };
       } else if (event.reflection) {
         processedEvent = {
-          title: "Reflection",
-          data: "Analysing Web Research Results",
+          title: "反思",
+          data: "正在分析网页检索结果",
         };
       } else if (event.finalize_answer) {
         processedEvent = {
-          title: "Finalizing Answer",
-          data: "Composing and presenting the final answer.",
+          title: "生成最终回答",
+          data: "正在组织并输出最终回答。",
         };
         hasFinalizeEventOccurredRef.current = true;
       }
@@ -193,14 +191,14 @@ export default function App() {
           ) : error ? (
             <div className="flex flex-col items-center justify-center h-full">
               <div className="flex flex-col items-center justify-center gap-4">
-                <h1 className="text-2xl text-red-400 font-bold">Error</h1>
+                <h1 className="text-2xl text-red-400 font-bold">错误</h1>
                 <p className="text-red-400">{JSON.stringify(error)}</p>
 
                 <Button
                   variant="destructive"
                   onClick={() => window.location.reload()}
                 >
-                  Retry
+                  重试
                 </Button>
               </div>
             </div>

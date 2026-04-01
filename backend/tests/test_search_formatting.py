@@ -63,7 +63,7 @@ def test_expand_short_urls_replaces_only_used_sources():
 
 def test_require_env_var_raises_when_missing(monkeypatch):
     monkeypatch.delenv("SOME_MISSING_KEY", raising=False)
-    with pytest.raises(ValueError, match="SOME_MISSING_KEY is not set"):
+    with pytest.raises(ValueError, match="SOME_MISSING_KEY 未设置"):
         require_env_var("SOME_MISSING_KEY")
 
 

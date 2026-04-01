@@ -25,7 +25,7 @@ from agent.tools import TOOLS
 load_dotenv()
 
 def init_query_node(state: OverallState, config: RunnableConfig) -> dict[str, Any]:
-    """Initialize state.query from the most recent HumanMessage at graph start."""
+    """在图起始阶段从最新一条 HumanMessage 初始化 state.query。"""
     if state.get("query"):
         return {}
     last_human = next(
@@ -43,10 +43,9 @@ def init_query_node(state: OverallState, config: RunnableConfig) -> dict[str, An
 
 
 def agent_node(state: OverallState, config: RunnableConfig) -> dict[str, Any]:
-    """Call the tool-calling agent model and append its message to state."""
+    """调用支持工具调用的 Agent 模型，并将生成的 AIMessage 追加到 state。"""
     configurable = Configuration.from_runnable_config(config)
     require_env_var("DASHSCOPE_API_KEY")
-    from langchain_community.chat_models import ChatTongyi
     from langchain_community.chat_models import ChatTongyi
 
     llm = ChatTongyi(

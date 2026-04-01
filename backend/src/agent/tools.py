@@ -13,23 +13,23 @@ _TOOL_REGISTRY: list[BaseTool] = []
 
 
 def register_tool(t: BaseTool) -> BaseTool:
-    """Register a tool for collection.
+    """注册工具，供统一收集与装配。
 
-    Args:
-        t: The tool instance.
+    参数：
+        t: 工具实例。
 
-    Returns:
-        The same tool instance.
+    返回：
+        原样返回该工具实例。
     """
     _TOOL_REGISTRY.append(t)
     return t
 
 
 def get_tools() -> list[BaseTool]:
-    """Return all registered tools in a stable order.
+    """以稳定顺序返回已注册的所有工具。
 
-    Returns:
-        A list of tools sorted by tool name for deterministic binding.
+    返回：
+        按工具名排序后的工具列表，用于确定性绑定。
     """
     return sorted(_TOOL_REGISTRY, key=lambda t: t.name)
 
@@ -61,13 +61,13 @@ def _effort_to_limits(effort: str) -> tuple[int, int]:
 @register_tool
 @tool("web_search")
 def web_search(query: str) -> str:
-    """Search the web and return a compact markdown list of sources.
+    """执行网页搜索并返回紧凑的 Markdown 来源列表。
 
-    Args:
-        query: User query for web search.
+    参数：
+        query: 用于网页搜索的查询文本。
 
-    Returns:
-        Markdown bullets with snippets and clickable sources.
+    返回：
+        带摘要与可点击来源链接的 Markdown 列表。
     """
     require_env_var("TAVILY_API_KEY")
     from tavily import TavilyClient
@@ -90,16 +90,16 @@ def handoff_research(
     model: str = "qwen-plus",
     runtime: ToolRuntime = None,
 ) -> Command:
-    """Handoff to the research sub-flow by returning a Command.
+    """通过返回 Command 将流程移交到研究子流程。
 
-    Args:
-        query: Research topic.
-        effort: Research intensity, one of low/medium/high.
-        model: Reasoning model identifier.
-        runtime: Injected runtime with tool_call_id and state.
+    参数：
+        query: 研究问题（当前轮的核心问题文本）。
+        effort: 研究强度，可选 low/medium/high。
+        model: 推理/研究模型标识。
+        runtime: 注入的运行时信息（含 tool_call_id 与 state）。
 
-    Returns:
-        A Command that routes to the research sub-graph and updates the state.
+    返回：
+        用于路由到研究子图并更新 state 的 Command。
     """
     tool_call_id = runtime.tool_call_id if runtime else "tool_call"
     initial_search_query_count, max_research_loops = _effort_to_limits(effort)

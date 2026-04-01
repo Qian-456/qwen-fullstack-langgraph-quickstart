@@ -3,7 +3,7 @@ import type { ProcessedEvent } from "../components/ActivityTimeline";
 import { cloneProcessedEvents, upsertProcessedEvent } from "./activityTimeline";
 
 describe("upsertProcessedEvent", () => {
-  it("appends when key not present", () => {
+  it("当 key 不匹配时追加", () => {
     const prev: ProcessedEvent[] = [{ title: "A", data: "1" }];
     const next: ProcessedEvent = { title: "B", data: "2" };
     expect(upsertProcessedEvent(prev, next)).toEqual([
@@ -12,38 +12,38 @@ describe("upsertProcessedEvent", () => {
     ]);
   });
 
-  it("replaces only when the LAST item matches the key, otherwise appends", () => {
+  it("仅当最后一项 key 匹配时替换，否则追加", () => {
     const prev: ProcessedEvent[] = [
-      { title: "Generating Search Queries", data: "q1" },
-      { title: "Web Research", data: "old" },
+      { title: "生成搜索查询", data: "q1" },
+      { title: "网页检索", data: "old" },
     ];
 
-    // Case 1: Last item matches, so it replaces
-    const next1: ProcessedEvent = { title: "Web Research", data: "new" };
+    // 情况 1：最后一项匹配，则替换
+    const next1: ProcessedEvent = { title: "网页检索", data: "new" };
     expect(upsertProcessedEvent(prev, next1)).toEqual([
-      { title: "Generating Search Queries", data: "q1" },
-      { title: "Web Research", data: "new" },
+      { title: "生成搜索查询", data: "q1" },
+      { title: "网页检索", data: "new" },
     ]);
 
-    // Case 2: Last item does NOT match, so it appends (simulating a new loop)
+    // 情况 2：最后一项不匹配，则追加（模拟新一轮循环）
     const prev2: ProcessedEvent[] = [
-      { title: "Generating Search Queries", data: "q1" },
-      { title: "Web Research", data: "new" },
-      { title: "Reflection", data: "r" },
+      { title: "生成搜索查询", data: "q1" },
+      { title: "网页检索", data: "new" },
+      { title: "反思", data: "r" },
     ];
-    const next2: ProcessedEvent = { title: "Web Research", data: "loop2" };
+    const next2: ProcessedEvent = { title: "网页检索", data: "loop2" };
     expect(upsertProcessedEvent(prev2, next2)).toEqual([
-      { title: "Generating Search Queries", data: "q1" },
-      { title: "Web Research", data: "new" },
-      { title: "Reflection", data: "r" },
-      { title: "Web Research", data: "loop2" },
+      { title: "生成搜索查询", data: "q1" },
+      { title: "网页检索", data: "new" },
+      { title: "反思", data: "r" },
+      { title: "网页检索", data: "loop2" },
     ]);
   });
 });
 
 describe("cloneProcessedEvents", () => {
-  it("creates a new array and new item objects", () => {
-    const input: ProcessedEvent[] = [{ title: "Web Research", data: "x" }];
+  it("创建新数组且元素为新对象", () => {
+    const input: ProcessedEvent[] = [{ title: "网页检索", data: "x" }];
     const cloned = cloneProcessedEvents(input);
 
     expect(cloned).toEqual(input);
@@ -51,4 +51,3 @@ describe("cloneProcessedEvents", () => {
     expect(cloned[0]).not.toBe(input[0]);
   });
 });
-

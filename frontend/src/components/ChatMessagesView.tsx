@@ -11,17 +11,17 @@ import { Badge } from "@/components/ui/badge";
 import {
   ActivityTimeline,
   ProcessedEvent,
-} from "@/components/ActivityTimeline"; // Assuming ActivityTimeline is in the same dir or adjust path
+} from "@/components/ActivityTimeline"; // ActivityTimeline 组件导入
 import { shouldShowWebSearchIndicatorAfterIndex } from "@/lib/webSearchIndicatorPlacement";
 
-// Markdown component props type from former ReportView
+// Markdown 组件 props 类型（来自原 ReportView）
 type MdComponentProps = {
   className?: string;
   children?: ReactNode;
   [key: string]: any;
 };
 
-// Markdown components (from former ReportView.tsx)
+// Markdown 组件映射（来自原 ReportView.tsx）
 const mdComponents = {
   h1: ({ className, children, ...props }: MdComponentProps) => (
     <h1 className={cn("text-2xl font-bold mt-4 mb-2", className)} {...props}>
@@ -135,13 +135,13 @@ const mdComponents = {
   ),
 };
 
-// Props for HumanMessageBubble
+// HumanMessageBubble 组件 Props
 interface HumanMessageBubbleProps {
   message: Message;
   mdComponents: typeof mdComponents;
 }
 
-// HumanMessageBubble Component
+// HumanMessageBubble 组件
 const HumanMessageBubble: React.FC<HumanMessageBubbleProps> = ({
   message,
   mdComponents,
@@ -159,7 +159,7 @@ const HumanMessageBubble: React.FC<HumanMessageBubbleProps> = ({
   );
 };
 
-// Props for AiMessageBubble
+// AiMessageBubble 组件 Props
 interface AiMessageBubbleProps {
   message: Message;
   historicalActivity: ProcessedEvent[] | undefined;
@@ -171,7 +171,7 @@ interface AiMessageBubbleProps {
   copiedMessageId: string | null;
 }
 
-// AiMessageBubble Component
+// AiMessageBubble 组件
 const AiMessageBubble: React.FC<AiMessageBubbleProps> = ({
   message,
   historicalActivity,
@@ -182,7 +182,7 @@ const AiMessageBubble: React.FC<AiMessageBubbleProps> = ({
   handleCopy,
   copiedMessageId,
 }) => {
-  // Determine which activity events to show and if it's for a live loading message
+  // 决定展示哪一组活动事件（历史/实时），以及当前气泡是否对应“实时加载中”
   const activityForThisBubble =
     isLastMessage && isOverallLoading ? liveActivity : historicalActivity;
   const isLiveActivityForThisBubble = isLastMessage && isOverallLoading;
@@ -216,7 +216,7 @@ const AiMessageBubble: React.FC<AiMessageBubbleProps> = ({
           )
         }
       >
-        {copiedMessageId === message.id ? "Copied" : "Copy"}
+        {copiedMessageId === message.id ? "已复制" : "复制"}
         {copiedMessageId === message.id ? <CopyCheck /> : <Copy />}
       </Button>
     </div>
@@ -250,9 +250,9 @@ export function ChatMessagesView({
     try {
       await navigator.clipboard.writeText(text);
       setCopiedMessageId(messageId);
-      setTimeout(() => setCopiedMessageId(null), 2000); // Reset after 2 seconds
+      setTimeout(() => setCopiedMessageId(null), 2000); // 2 秒后重置
     } catch (err) {
-      console.error("Failed to copy text: ", err);
+      console.error("复制失败：", err);
     }
   };
   return (
@@ -277,9 +277,9 @@ export function ChatMessagesView({
                     <AiMessageBubble
                       message={message}
                       historicalActivity={historicalActivities[message.id!]}
-                      liveActivity={liveActivityEvents} // Pass global live events
+                      liveActivity={liveActivityEvents} // 传入全局实时事件
                       isLastMessage={isLast}
-                      isOverallLoading={isLoading} // Pass global loading state
+                      isOverallLoading={isLoading} // 传入全局加载状态
                       mdComponents={mdComponents}
                       handleCopy={handleCopy}
                       copiedMessageId={copiedMessageId}
@@ -306,7 +306,7 @@ export function ChatMessagesView({
               messages[messages.length - 1].type === "human") && (
               <div className="flex items-start gap-3 mt-3">
                 {" "}
-                {/* AI message row structure */}
+                {/* AI 消息行结构 */}
                 <div className="relative group max-w-[85%] md:max-w-[80%] rounded-xl p-3 shadow-sm break-words bg-neutral-800 text-neutral-100 rounded-bl-none w-full min-h-[56px]">
                   {liveActivityEvents.length > 0 ? (
                     <div className="text-xs">
@@ -318,7 +318,7 @@ export function ChatMessagesView({
                   ) : (
                     <div className="flex items-center justify-start h-full">
                       <Loader2 className="h-5 w-5 animate-spin text-neutral-400 mr-2" />
-                      <span>Processing...</span>
+                      <span>处理中...</span>
                     </div>
                   )}
                 </div>

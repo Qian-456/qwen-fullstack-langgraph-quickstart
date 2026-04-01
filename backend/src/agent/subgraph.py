@@ -31,20 +31,20 @@ from agent.utils import (
 load_dotenv()
 
 def _extract_recent_history(*, messages: list[Any], recent_history_messages: int) -> str:
-    """Extract recent Human/AI messages with stable role tags for prompt injection."""
+    """提取最近的 Human/AI 消息，并用稳定的角色标签格式化，供提示词注入使用。"""
     lines: list[str] = []
     for m in messages or []:
         if isinstance(m, HumanMessage):
-            lines.append(f"User: {m.content}")
+            lines.append(f"用户: {m.content}")
         elif isinstance(m, AIMessage):
-            lines.append(f"Assistant: {m.content}")
+            lines.append(f"助手: {m.content}")
     if isinstance(recent_history_messages, int) and recent_history_messages > 0:
         lines = lines[-recent_history_messages:]
     return "\n".join(lines).strip()
 
 
 def _get_current_query_from_state(state: dict) -> str:
-    """Get current query from state.query, falling back to the latest HumanMessage."""
+    """从 state.query 读取当前问题；如缺失则回退到最新一条 HumanMessage。"""
     q = state.get("query")
     if isinstance(q, str) and q.strip():
         return q.strip()
@@ -68,14 +68,14 @@ def _build_generate_query_prompt(
     number_queries: int,
     recent_history_messages: int,
 ) -> str:
-    """Build the query-writer prompt using recent history and explicit current query."""
+    """基于 recent history 与显式 current query 构建 query-writer 提示词。"""
     current_query = _get_current_query_from_state(state)
     recent_history = _extract_recent_history(
         messages=state.get("messages", []),
         recent_history_messages=recent_history_messages,
     )
     if not recent_history and current_query:
-        recent_history = f"User: {current_query}"
+        recent_history = f"用户: {current_query}"
     return query_writer_instructions.format(
         current_date=current_date,
         number_queries=number_queries,
@@ -85,7 +85,7 @@ def _build_generate_query_prompt(
 
 
 def generate_query(state: OverallState, config: RunnableConfig) -> QueryGenerationState:
-    """Generate search queries based on the user's question."""
+    """基于用户当前问题生成搜索查询。"""
     configurable = Configuration.from_runnable_config(config)
 
     if state.get("initial_search_query_count") is None:
@@ -131,7 +131,7 @@ def generate_query(state: OverallState, config: RunnableConfig) -> QueryGenerati
 
 
 def continue_to_web_research(state: QueryGenerationState):
-    """Spawn n web research nodes, one for each search query."""
+    """为每条搜索查询派生一个 web_research 节点。"""
     return [
         Send("web_research", {"search_query": search_query, "id": int(idx)})
         for idx, search_query in enumerate(state["search_query"])
@@ -139,7 +139,7 @@ def continue_to_web_research(state: QueryGenerationState):
 
 
 def web_research(state: WebSearchState, config: RunnableConfig) -> OverallState:
-    """Perform web research using Tavily Search."""
+    """使用 Tavily Search 执行网页检索。"""
     require_env_var("TAVILY_API_KEY")
     from tavily import TavilyClient
 
@@ -163,7 +163,7 @@ def web_research(state: WebSearchState, config: RunnableConfig) -> OverallState:
 
 
 def reflection(state: OverallState, config: RunnableConfig) -> ReflectionState:
-    """Identify knowledge gaps and generate potential follow-up queries."""
+    """识别信息缺口并生成可能的后续检索查询。"""
     configurable = Configuration.from_runnable_config(config)
     state["research_loop_count"] = state.get("research_loop_count", 0) + 1
     reasoning_model = state.get("reasoning_model", configurable.reflection_model)
@@ -220,7 +220,7 @@ def evaluate_research(
     state: ReflectionState,
     config: RunnableConfig,
 ) -> OverallState:
-    """Determine whether to continue research or finalize the answer."""
+    """判断是否继续研究，或进入最终回答生成。"""
     configurable = Configuration.from_runnable_config(config)
     max_research_loops = (
         state.get("max_research_loops")
@@ -242,7 +242,7 @@ def evaluate_research(
 
 
 def finalize_answer(state: OverallState, config: RunnableConfig):
-    """Compose and present the final answer with citations."""
+    """生成并输出带引用来源的最终回答。"""
     configurable = Configuration.from_runnable_config(config)
     reasoning_model = state.get("reasoning_model") or configurable.answer_model
 

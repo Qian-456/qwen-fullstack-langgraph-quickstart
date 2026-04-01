@@ -1,7 +1,7 @@
 from datetime import datetime
 
 
-# Get current date in a readable format
+# 获取当前日期（可读格式）
 def get_current_date():
     return datetime.now().strftime("%B %d, %Y")
 
@@ -27,10 +27,10 @@ query_writer_instructions = """你的目标是为用户问题生成高质量、�
 }}
 ```
 
-Recent history (role-tagged, most recent last):
+最近对话历史（带角色标记，越靠后越新）：
 {recent_history}
 
-Current query:
+当前问题：
 {current_query}
 """
 

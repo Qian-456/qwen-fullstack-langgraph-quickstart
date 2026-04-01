@@ -5,20 +5,20 @@ from pydantic import BaseModel, Field
 
 class SearchQueryList(BaseModel):
     query: List[str] = Field(
-        description="A list of search queries to be used for web research."
+        description="用于网页检索（web research）的搜索查询列表。"
     )
     rationale: str = Field(
-        description="A brief explanation of why these queries are relevant to the research topic."
+        description="简要说明这些查询为什么与当前问题相关。"
     )
 
 
 class Reflection(BaseModel):
     is_sufficient: bool = Field(
-        description="Whether the provided summaries are sufficient to answer the user's question."
+        description="现有摘要信息是否足以回答用户问题。"
     )
     knowledge_gap: str = Field(
-        description="A description of what information is missing or needs clarification."
+        description="仍缺失或需要澄清的信息描述。"
     )
     follow_up_queries: List[str] = Field(
-        description="A list of follow-up queries to address the knowledge gap."
+        description="用于补齐信息缺口的后续检索查询列表。"
     )
