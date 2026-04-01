@@ -106,6 +106,7 @@ def handoff_research(
 
     update = {
         "messages": [ToolMessage(content="进入研究流程。", tool_call_id=tool_call_id)],
+        "query": str(query or ""),
         "initial_search_query_count": initial_search_query_count,
         "max_research_loops": max_research_loops,
         "reasoning_model": str(model or "qwen-plus"),
@@ -114,10 +115,7 @@ def handoff_research(
         "web_research_result": [],
         "sources_gathered": [],
     }
-    if query:
-        update["search_query"] = []
     return Command(goto="generate_query", update=update)
 
 
 TOOLS = get_tools()
-

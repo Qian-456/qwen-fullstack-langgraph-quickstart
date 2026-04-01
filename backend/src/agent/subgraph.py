@@ -1,5 +1,7 @@
+from typing import Any
+
 from dotenv import load_dotenv
-from langchain_core.messages import AIMessage
+from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Send
@@ -28,6 +30,59 @@ from agent.utils import (
 
 load_dotenv()
 
+def _extract_recent_history(*, messages: list[Any], recent_history_messages: int) -> str:
+    """Extract recent Human/AI messages with stable role tags for prompt injection."""
+    lines: list[str] = []
+    for m in messages or []:
+        if isinstance(m, HumanMessage):
+            lines.append(f"User: {m.content}")
+        elif isinstance(m, AIMessage):
+            lines.append(f"Assistant: {m.content}")
+    if isinstance(recent_history_messages, int) and recent_history_messages > 0:
+        lines = lines[-recent_history_messages:]
+    return "\n".join(lines).strip()
+
+
+def _get_current_query_from_state(state: dict) -> str:
+    """Get current query from state.query, falling back to the latest HumanMessage."""
+    q = state.get("query")
+    if isinstance(q, str) and q.strip():
+        return q.strip()
+    last_human = next(
+        (
+            m
+            for m in reversed(state.get("messages", []))
+            if isinstance(m, HumanMessage)
+        ),
+        None,
+    )
+    if last_human and isinstance(getattr(last_human, "content", None), str):
+        return last_human.content.strip()
+    return ""
+
+
+def _build_generate_query_prompt(
+    *,
+    state: dict,
+    current_date: str,
+    number_queries: int,
+    recent_history_messages: int,
+) -> str:
+    """Build the query-writer prompt using recent history and explicit current query."""
+    current_query = _get_current_query_from_state(state)
+    recent_history = _extract_recent_history(
+        messages=state.get("messages", []),
+        recent_history_messages=recent_history_messages,
+    )
+    if not recent_history and current_query:
+        recent_history = f"User: {current_query}"
+    return query_writer_instructions.format(
+        current_date=current_date,
+        number_queries=number_queries,
+        recent_history=recent_history,
+        current_query=current_query,
+    )
+
 
 def generate_query(state: OverallState, config: RunnableConfig) -> QueryGenerationState:
     """Generate search queries based on the user's question."""
@@ -47,10 +102,11 @@ def generate_query(state: OverallState, config: RunnableConfig) -> QueryGenerati
     structured_llm = llm.with_structured_output(SearchQueryList)
 
     current_date = get_current_date()
-    formatted_prompt = query_writer_instructions.format(
+    formatted_prompt = _build_generate_query_prompt(
+        state=state,
         current_date=current_date,
-        research_topic=get_research_topic(state["messages"]),
         number_queries=state["initial_search_query_count"],
+        recent_history_messages=configurable.query_recent_history_messages,
     )
     try:
         result = structured_llm.invoke(formatted_prompt)
@@ -64,7 +120,11 @@ def generate_query(state: OverallState, config: RunnableConfig) -> QueryGenerati
         if isinstance(queries, str):
             queries = [queries]
         if not isinstance(queries, list) or not queries:
-            queries = [get_research_topic(state["messages"])]
+            current_query = _get_current_query_from_state(state)
+            if current_query:
+                queries = [current_query]
+            else:
+                queries = [get_research_topic(state["messages"])]
         return {"search_query": queries[: state["initial_search_query_count"]]}
 
     return {"search_query": result.query}

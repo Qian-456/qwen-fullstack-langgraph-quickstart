@@ -34,6 +34,13 @@ class Configuration(BaseModel):
         metadata={"description": "The number of initial search queries to generate."},
     )
 
+    query_recent_history_messages: int = Field(
+        default=6,
+        metadata={
+            "description": "How many recent Human/AI messages to include when generating search queries."
+        },
+    )
+
     max_research_loops: int = Field(
         default=2,
         metadata={"description": "The maximum number of research loops to perform."},

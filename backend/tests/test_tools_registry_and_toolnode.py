@@ -91,6 +91,7 @@ def test_toolnode_handoff_research_returns_command(monkeypatch):
 
     class TestState(TypedDict, total=False):
         messages: Annotated[list, add_messages]
+        query: str
         initial_search_query_count: int
         max_research_loops: int
         reasoning_model: str
@@ -130,3 +131,4 @@ def test_toolnode_handoff_research_returns_command(monkeypatch):
     assert out["messages"]
     assert out.get("initial_search_query_count") == 1
     assert out.get("max_research_loops") == 1
+    assert out.get("query") == "topic"

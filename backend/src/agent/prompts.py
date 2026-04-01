@@ -27,7 +27,12 @@ query_writer_instructions = """你的目标是为用户问题生成高质量、�
 }}
 ```
 
-上下文：{research_topic}"""
+Recent history (role-tagged, most recent last):
+{recent_history}
+
+Current query:
+{current_query}
+"""
 
 
 web_searcher_instructions = """请围绕“{research_topic}”进行有针对性的 Web 搜索，尽量收集最新、可靠的信息，并将结果汇总为可核验的文本材料。
@@ -94,4 +99,3 @@ agent_system_prompt_template = """你是一个中文 AI 助手。你可以选择
 
 当你调用 handoff_research 时，请显式传入 query/effort/model 三个参数。
 """
-

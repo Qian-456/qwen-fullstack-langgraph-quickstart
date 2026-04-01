@@ -123,6 +123,7 @@ def test_none_path_returns_direct_answer(fake_providers):
     from agent.graph import graph
 
     result = graph.invoke({"messages": [HumanMessage(content="你好")]})
+    assert result.get("query") == "你好"
     assert result["messages"][-1].content
     assert "已收到消息" not in result["messages"][-1].content
 
