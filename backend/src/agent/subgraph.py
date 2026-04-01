@@ -17,7 +17,7 @@ from agent.state import (
     ReflectionState,
     WebSearchState,
 )
-from agent.tools_and_schemas import Reflection, SearchQueryList
+from agent.schemas import Reflection, SearchQueryList
 from agent.utils import (
     expand_short_urls,
     get_research_topic,
@@ -229,4 +229,3 @@ builder.add_conditional_edges(
 builder.add_edge("finalize_answer", END)
 
 subgraph = builder.compile(name="research-subgraph")
-

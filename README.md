@@ -116,6 +116,15 @@ LangGraph 主图定义在 `backend/src/agent/graph.py`：
 2. 需要联网信息时：触发 WebSearch 获取来源。
 3. 用户需要更深度时：进入 Research 流程，对话题进行多轮检索与归纳（有最大轮数限制）。
 
+## Tooling (Backend)
+
+- Tools are defined in [tools.py](backend/src/agent/tools.py) via `@tool` and registered into a single `TOOLS` list.
+- The agent binds tools with `llm.bind_tools(TOOLS)`, and the graph executes tool calls via LangGraph's prebuilt `ToolNode(TOOLS)`.
+- To add a new tool:
+  - Define a typed function in `backend/src/agent/tools.py` and decorate it with `@register_tool` + `@tool("your_tool_name")`.
+  - Keep imports for external dependencies inside the tool body to avoid import-time side effects.
+  - Use an English docstring; it becomes the tool description shown to the model.
+
 ## CLI 示例
 
 不启动前端，直接命令行执行后端智能体：

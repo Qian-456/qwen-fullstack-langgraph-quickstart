@@ -3,7 +3,7 @@ import types
 
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from agent.tools_and_schemas import Reflection, SearchQueryList
+from agent.schemas import Reflection, SearchQueryList
 
 
 def test_graph_invoke_e2e_with_fake_providers(monkeypatch):

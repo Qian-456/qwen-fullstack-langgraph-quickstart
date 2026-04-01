@@ -4,7 +4,7 @@ import types
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from agent.tools_and_schemas import Reflection, SearchQueryList
+from agent.schemas import Reflection, SearchQueryList
 
 
 @pytest.fixture()
