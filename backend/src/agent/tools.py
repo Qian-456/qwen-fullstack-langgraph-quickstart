@@ -115,7 +115,7 @@ def handoff_research(
         "web_research_result": [],
         "sources_gathered": [],
     }
-    return Command(goto="generate_query", update=update)
+    return Command(goto="research", update=update)
 
 
 TOOLS = get_tools()

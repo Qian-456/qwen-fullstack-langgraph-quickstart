@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 from dotenv import load_dotenv
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
@@ -9,18 +9,11 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt.tool_node import ToolNode, tools_condition
 
 from agent.configuration import Configuration
-from agent.state import OverallState
-from agent.subgraph import (
-    continue_to_web_research,
-    evaluate_research,
-    finalize_answer,
-    generate_query,
-    reflection,
-    web_research,
-)
-from agent.utils import require_env_var
 from agent.prompts import agent_system_prompt_template
+from agent.state import OverallState
+from agent.subgraph import subgraph
 from agent.tools import TOOLS
+from agent.utils import require_env_var
 
 load_dotenv()
 
@@ -36,9 +29,10 @@ def init_query_node(state: OverallState, config: RunnableConfig) -> dict[str, An
         ),
         None,
     )
-    if last_human and isinstance(getattr(last_human, "content", None), str):
-        if last_human.content.strip():
-            return {"query": last_human.content.strip()}
+    if last_human:
+        content = last_human.content
+        if isinstance(content, str) and content.strip():
+            return {"query": content.strip()}
     return {}
 
 
@@ -48,7 +42,7 @@ def agent_node(state: OverallState, config: RunnableConfig) -> dict[str, Any]:
     require_env_var("DASHSCOPE_API_KEY")
     from langchain_community.chat_models import ChatTongyi
 
-    llm = ChatTongyi(
+    llm = cast(Any, ChatTongyi)(
         model=configurable.reflection_model,
         temperature=0.2,
         max_retries=2,
@@ -65,16 +59,12 @@ def agent_node(state: OverallState, config: RunnableConfig) -> dict[str, Any]:
     return {"messages": [ai]}
 
 
-builder = StateGraph(OverallState, config_schema=Configuration)
+builder = cast(Any, StateGraph)(OverallState, config_schema=Configuration)
 
 builder.add_node("init_query", init_query_node)
 builder.add_node("agent", agent_node)
 builder.add_node("tools", ToolNode(TOOLS))
-
-builder.add_node("generate_query", generate_query)
-builder.add_node("web_research", web_research)
-builder.add_node("reflection", reflection)
-builder.add_node("finalize_answer", finalize_answer)
+builder.add_node("research", subgraph)
 
 builder.add_edge(START, "init_query")
 builder.add_edge("init_query", "agent")
@@ -84,14 +74,6 @@ builder.add_conditional_edges(
     {"tools": "tools", "__end__": END},
 )
 builder.add_edge("tools", "agent")
-
-builder.add_conditional_edges(
-    "generate_query", continue_to_web_research, ["web_research"]
-)
-builder.add_edge("web_research", "reflection")
-builder.add_conditional_edges(
-    "reflection", evaluate_research, ["web_research", "finalize_answer"]
-)
-builder.add_edge("finalize_answer", END)
+builder.add_edge("research", END)
 
 graph = builder.compile(name="agent-main-graph")

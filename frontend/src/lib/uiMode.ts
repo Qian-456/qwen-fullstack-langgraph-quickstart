@@ -1,3 +1,5 @@
+import { normalizeUpdateEvent } from "./streamUpdateEvent";
+
 export type UiMode = "none" | "web_search" | "research";
 
 export function deriveUiMode(args: {
@@ -7,7 +9,7 @@ export function deriveUiMode(args: {
   const messages = args.messages || [];
 
   if (args.lastEvent) {
-    const e = args.lastEvent;
+    const e = normalizeUpdateEvent(args.lastEvent) ?? args.lastEvent;
     if (e.generate_query || e.web_research || e.reflection || e.finalize_answer) {
       return "research";
     }

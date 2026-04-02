@@ -52,6 +52,15 @@ describe("deriveUiMode", () => {
       })
     ).toBe("research");
   });
+
+  it("returns research when research-node tuple event observed", () => {
+    expect(
+      deriveUiMode({
+        messages: [{ type: "human", content: "topic" }],
+        lastEvent: [["research:abc"], { generate_query: { search_query: ["q1"] } }],
+      })
+    ).toBe("research");
+  });
 });
 
 describe("shouldShowWebSearchIndicator", () => {
@@ -70,4 +79,3 @@ describe("shouldShowWebSearchIndicator", () => {
     );
   });
 });
-

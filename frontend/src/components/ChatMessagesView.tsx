@@ -13,6 +13,7 @@ import {
   ProcessedEvent,
 } from "@/components/ActivityTimeline"; // ActivityTimeline 组件导入
 import { shouldShowWebSearchIndicatorAfterIndex } from "@/lib/webSearchIndicatorPlacement";
+import { shouldRenderLoadingPlaceholder } from "@/lib/loadingPlaceholder";
 
 // Markdown 组件 props 类型（来自原 ReportView）
 type MdComponentProps = {
@@ -301,9 +302,12 @@ export function ChatMessagesView({
               </div>
             );
           })}
-          {isLoading &&
-            (messages.length === 0 ||
-              messages[messages.length - 1].type === "human") && (
+          {shouldRenderLoadingPlaceholder({
+            isLoading,
+            messages,
+            webSearchIndicator,
+            liveActivityEventCount: liveActivityEvents.length,
+          }) && (
               <div className="flex items-start gap-3 mt-3">
                 {" "}
                 {/* AI 消息行结构 */}

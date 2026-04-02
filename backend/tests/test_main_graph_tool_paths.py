@@ -140,3 +140,26 @@ def test_research_path_handoffs_into_research_flow(fake_providers):
 
     result = graph.invoke({"messages": [HumanMessage(content="请写一份严谨的报告：测试主题")]})
     assert result["messages"][-1].content
+
+
+def test_main_graph_does_not_inline_research_subgraph_nodes():
+    from agent.graph import graph
+
+    node_keys = set(graph.get_graph().nodes.keys())
+    assert "research" in node_keys
+    assert "generate_query" not in node_keys
+    assert "web_research" not in node_keys
+    assert "reflection" not in node_keys
+    assert "finalize_answer" not in node_keys
+
+
+def test_main_graph_tools_has_direct_edge_to_agent_and_no_tool_conditional_routing():
+    from agent.graph import graph
+
+    edges = list(graph.get_graph().edges)
+    assert any(
+        e.source == "tools" and e.target == "agent" and e.conditional is False
+        for e in edges
+    )
+    assert not any(e.source == "tools" and e.conditional is True for e in edges)
+    assert not any(e.source == "tools" and e.target == "research" for e in edges)

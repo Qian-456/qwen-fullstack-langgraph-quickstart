@@ -1,11 +1,10 @@
+import operator
 import sys
 import types
-import operator
 from typing import TypedDict
 
 from langchain_core.messages import AIMessage
-from langgraph.graph import add_messages
-from langgraph.graph import END, START, StateGraph
+from langgraph.graph import END, START, StateGraph, add_messages
 from langgraph.prebuilt.tool_node import ToolNode
 from typing_extensions import Annotated
 
@@ -101,14 +100,22 @@ def test_toolnode_handoff_research_returns_command(monkeypatch):
         sources_gathered: Annotated[list, operator.add]
 
     builder = StateGraph(TestState)
-    builder.add_node("tools", ToolNode(get_tools()))
+    tools = get_tools()
+    tool_map = {t.name: t for t in tools}
+    cmd = tool_map["handoff_research"].invoke(
+        {"query": "topic", "effort": "low", "model": "qwen-plus"}
+    )
+    assert getattr(cmd, "goto", None) == "research"
 
-    def generate_query_node(state: dict) -> dict:
-        return {}
+    builder.add_node("tools", ToolNode(tools))
 
-    builder.add_node("generate_query", generate_query_node)
+    def research_node(state: dict) -> dict:
+        return {"_research_entry_ran": True}
+
+    builder.add_node("research", research_node)
     builder.add_edge(START, "tools")
-    builder.add_edge("generate_query", END)
+    builder.add_conditional_edges("tools", lambda _state: END, ["research", END])
+    builder.add_edge("research", END)
     graph = builder.compile()
 
     out = graph.invoke(

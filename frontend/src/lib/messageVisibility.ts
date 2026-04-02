@@ -1,6 +1,17 @@
-export function filterWebSearchToolMessages<T extends Record<string, any>>(
-  messages: T[]
-): T[] {
+type ToolCallLike = { id?: unknown; name?: unknown };
+type MessageLike = {
+  type?: string;
+  tool_call_id?: unknown;
+  toolCallId?: unknown;
+  tool_calls?: ToolCallLike[];
+  toolCalls?: ToolCallLike[];
+};
+
+import type { Message } from "@langchain/langgraph-sdk";
+
+export function filterWebSearchToolMessages(messages: Message[]): Message[];
+export function filterWebSearchToolMessages<T extends MessageLike>(messages: T[]): T[];
+export function filterWebSearchToolMessages<T extends MessageLike>(messages: T[]): T[] {
   const toolCallIdToName = new Map<string, string>();
 
   for (const m of messages || []) {
@@ -22,4 +33,3 @@ export function filterWebSearchToolMessages<T extends Record<string, any>>(
     return toolName !== "web_search";
   });
 }
-

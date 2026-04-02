@@ -19,6 +19,7 @@ import {
 import { useEffect, useState } from "react";
 
 export interface ProcessedEvent {
+  step?: string;
   title: string;
   data: any;
 }
@@ -38,6 +39,9 @@ export function ActivityTimeline({
     if (index === 0 && isLoading && processedEvents.length === 0) {
       return <Loader2 className="h-4 w-4 text-neutral-400 animate-spin" />;
     }
+    if (title.endsWith("中")) {
+      return <Loader2 className="h-4 w-4 text-neutral-400 animate-spin" />;
+    }
     if (title.includes("生成搜索查询") || title.toLowerCase().includes("generating")) {
       return <TextSearch className="h-4 w-4 text-neutral-400" />;
     } else if (title.includes("思考") || title.toLowerCase().includes("thinking")) {
@@ -46,7 +50,7 @@ export function ActivityTimeline({
       return <Brain className="h-4 w-4 text-neutral-400" />;
     } else if (title.includes("检索") || title.toLowerCase().includes("research")) {
       return <Search className="h-4 w-4 text-neutral-400" />;
-    } else if (title.includes("生成最终回答") || title.toLowerCase().includes("finalizing")) {
+    } else if (title.includes("生成最终回答") || title.includes("生成最终答案") || title.toLowerCase().includes("finalizing")) {
       return <Pen className="h-4 w-4 text-neutral-400" />;
     }
     return <Activity className="h-4 w-4 text-neutral-400" />;
@@ -116,18 +120,6 @@ export function ActivityTimeline({
                     </div>
                   </div>
                 ))}
-                {isLoading && processedEvents.length > 0 && (
-                  <div className="relative pl-8 pb-4">
-                    <div className="absolute left-0.5 top-2 h-5 w-5 rounded-full bg-neutral-600 flex items-center justify-center ring-4 ring-neutral-700">
-                      <Loader2 className="h-3 w-3 text-neutral-400 animate-spin" />
-                    </div>
-                    <div>
-                      <p className="text-sm text-neutral-300 font-medium">
-                        搜索中...
-                      </p>
-                    </div>
-                  </div>
-                )}
               </div>
             ) : !isLoading ? ( // 仅在非加载且无事件时展示“无活动”
               <div className="flex flex-col items-center justify-center h-full text-neutral-500 pt-10">
